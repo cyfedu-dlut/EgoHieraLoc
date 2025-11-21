@@ -1,0 +1,97 @@
+# VQ3D Training Configuration
+model:
+  name: 'EgoHieraLoc'
+  feature_dim: 256
+  
+  backbone:
+    model_name: 'pvt_v2_b2'
+    pretrained: true
+    freeze: true
+    out_channels: [64, 128, 320, 512]
+  
+  sam:
+    model_type: 'vit_h'
+    checkpoint_path: 'pretrained/sam_vit_h_4b8939.pth'
+    use_for_query: true
+  
+  dpm:
+    feature_dim: 256
+    top_k: 3
+    stride: 1
+    epsilon: 1.0e-8
+  
+  qam:
+    feature_dim: 256
+    lambda_reg: 0.01
+    alpha: 1.0
+    gamma: 0.4
+    eta: 0.7
+    lambda_e: 0.5
+    top_k: 5
+  
+  ram:
+    in_channels: [64, 128, 320, 512]
+    num_stages: 4
+    num_heads: 4
+    use_pe: true
+    dropout: 0.1
+
+training:
+  batch_size: 4
+  num_epochs: 20000
+  learning_rate: 0.0025
+  weight_decay: 0.03
+  num_workers: 8
+  val_interval: 1000
+  save_interval: 5000
+  checkpoint_dir: 'checkpoints/vq3d'
+  log_dir: 'logs/vq3d'
+  
+  optimizer:
+    type: 'AdamW'
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+  
+  scheduler:
+    type: 'linear'
+    warmup_iterations: 500
+    min_lr: 1.0e-6
+
+loss:
+  eta1: 0.1
+  eta2: 0.4
+  eta3: 0.1
+
+data:
+  train_root: 'data/ego4d/train'
+  train_annotations: 'data/ego4d/annotations/vq3d_train.json'
+  val_root: 'data/ego4d/val'
+  val_annotations: 'data/ego4d/annotations/vq3d_val.json'
+  
+  image_size: [448, 448]
+  max_frames: 300
+  
+  augmentation:
+    enabled: true
+    random_rotation: [-125, 125]
+    random_brightness: [0.8, 1.2]
+    random_crop: true
+    random_flip: true
+
+# 3D specific settings
+vq3d:
+  depth_model: 'depth_anything'
+  depth_checkpoint: 'pretrained/depth_anything_vitl14.pth'
+  use_colmap: true
+  colmap_bin: 'colmap'
+  
+  aggregation:
+    alpha: 0.333
+    beta: 0.333
+    gamma: 0.334
+    confidence_threshold: 0.3
+
+inference:
+  confidence_threshold: 0.3
+  median_filter_size: 5
+  peak_threshold_ratio: 0.8

@@ -1,0 +1,61 @@
+# Tracking Configuration for VOT tasks
+model:
+  name: 'EgoHieraLoc'
+  feature_dim: 256
+  
+  backbone:
+    model_name: 'pvt_v2_b2'
+    pretrained: true
+    freeze: true
+    out_channels: [64, 128, 320, 512]
+  
+  sam:
+    model_type: 'vit_h'
+    checkpoint_path: 'pretrained/sam_vit_h_4b8939.pth'
+    use_for_query: true
+  
+  dpm:
+    feature_dim: 256
+    top_k: 3
+    stride: 1
+    epsilon: 1.0e-8
+  
+  qam:
+    feature_dim: 256
+    lambda_reg: 0.01
+    alpha: 1.0
+    gamma: 0.4
+    eta: 0.7
+    lambda_e: 0.5
+    top_k: 5
+  
+  ram:
+    in_channels: [64, 128, 320, 512]
+    num_stages: 4
+    num_heads: 4
+    use_pe: true
+    dropout: 0.1
+
+tracking:
+  checkpoint: 'checkpoints/vq2d/best_model.pth'
+  
+  # DCF parameters
+  dcf:
+    lambda_reg: 0.01
+    padding: 2.0
+    output_sigma_factor: 0.0625
+    learning_rate: 0.02
+  
+  # Update strategy
+  update:
+    use_temporal_consistency: true
+    confidence_threshold: 0.5
+
+# Dataset specific
+datasets:
+  egotracks:
+    data_root: 'data/egotracks'
+    annotation_file: 'data/egotracks/annotations.json'
+  
+  trek150:
+    data_root: 'data/trek150'
